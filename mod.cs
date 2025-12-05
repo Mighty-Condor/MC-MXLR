@@ -108,14 +108,14 @@ public class AddWeapon(
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
 
         //Load Items
-        string itemsPath = Path.Combine(pathToMod, "database\\templates\\items.json");
+        string itemsPath = Path.Combine(pathToMod, "database/templates/items.json");
         string itemsString = File.ReadAllText(itemsPath);
         Dictionary<MongoId, TemplateItem> Items = jsonUtil.Deserialize<Dictionary<MongoId, TemplateItem>>(itemsString);
 
         //Console.WriteLine(Items["67c5412bb032bbdb530201ba"].ToString());
 
         //Load Handbook
-        string handbookPath = Path.Combine(pathToMod, "database\\templates\\handbook.json");
+        string handbookPath = Path.Combine(pathToMod, "database/templates/handbook.json");
         string handbookString = File.ReadAllText(handbookPath);
         CustomHandbookBase Handbook = jsonUtil.Deserialize<CustomHandbookBase>(handbookString);
 
@@ -127,12 +127,12 @@ public class AddWeapon(
         };
 
         //Load Locales
-        string localesPath = Path.Combine(pathToMod, "database\\locales\\global\\en.json");
+        string localesPath = Path.Combine(pathToMod, "database/locales/global/en.json");
         string localesString = File.ReadAllText(localesPath);
         Dictionary<string, string> Locales = jsonUtil.Deserialize<Dictionary<string, string>>(localesString);
 
         //Load globals
-        string globalsPath = Path.Combine(pathToMod, "database\\globals.json");
+        string globalsPath = Path.Combine(pathToMod, "database/globals.json");
         string jsonString = File.ReadAllText(globalsPath);
         CustomGlobals Globals = jsonUtil.Deserialize<CustomGlobals>(jsonString);
 
@@ -229,4 +229,5 @@ public record CustomConfig
 public record CustomHandbookBase
 {
     public virtual required List<HandbookItem> Items { get; init; }
+
 }
