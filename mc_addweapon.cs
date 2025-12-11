@@ -22,7 +22,7 @@ public record ModMetadata : AbstractModMetadata
     public override string Name { get; init; } = "MC-MXLR";
     public override string Author { get; init; } = "Mighty_Condor";
     public override List<string>? Contributors { get; init; }
-    public override SemanticVersioning.Version Version { get; init; } = new("1.1.0");
+    public override SemanticVersioning.Version Version { get; init; } = new("1.2.0");
     public override SemanticVersioning.Range SptVersion { get; init; } = new("~4.0.0");
     public override List<string>? Incompatibilities { get; init; }
     public override Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; }
@@ -30,6 +30,7 @@ public record ModMetadata : AbstractModMetadata
     public override bool? IsBundleMod { get; init; } = true;
     public override string? License { get; init; } = "MIT";
 }
+
 
 [Injectable(TypePriority = OnLoadOrder.PostDBModLoader + 1)]
 public class AddWeapon(
@@ -68,32 +69,19 @@ public class AddWeapon(
         //logger.Info(modFolderName + ": Locales loaded successfully.");
 
         //Items
-        foreach (var item in mydb.Templates.Items)
-        {
-            db.Templates.Items[item.Key] = item.Value;
-        }
+        foreach (var item in mydb.Templates.Items) db.Templates.Items[item.Key] = item.Value;
         //logger.Info(modFolderName + ": Items loaded successfully.");
 
         //Handbook & Flea Prices
-        foreach (var item in mydb.Templates.Handbook.Items)
-        {
-            db.Templates.Handbook.Items.Add(item);
-            //db.Templates.Prices[item.Id] = ((Double)item.Price);
-        }
+        foreach (var item in mydb.Templates.Handbook.Items) db.Templates.Handbook.Items.Add(item);
         //logger.Info(modFolderName + ": Handbook loaded successfully.");
 
         //Presets
-        foreach (var preset in mydb.Globals.ItemPresets)
-        {
-            db.Globals.ItemPresets[preset.Key] = preset.Value;
-        }
+        foreach (var preset in mydb.Globals.ItemPresets) db.Globals.ItemPresets[preset.Key] = preset.Value;
         //logger.Info(modFolderName + ": Presets loaded successfully.");
 
         //Traders
-        foreach (var traderID in tradersDict.Values)
-        {
-            addTraderAssort(traderID, mydb, db);
-        }
+        foreach (var traderID in tradersDict.Values) addTraderAssort(traderID, mydb, db);
         //logger.Info(modFolderName + ": Traders loaded successfully.");
 
         //Mod Compatibility/Conflicts
@@ -101,10 +89,7 @@ public class AddWeapon(
 
         //Mastery
         var newMastering = db.Globals.Configuration.Mastering.ToList();
-        foreach (var weapon in mydb.Globals.config.Mastering)
-        {
-            newMastering.Add(weapon);
-        }
+        foreach (var weapon in mydb.Globals.config.Mastering) newMastering.Add(weapon);
         db.Globals.Configuration.Mastering = newMastering.ToArray();
         //logger.Info(modFolderName + ": Mastery loaded successfully.");
 
@@ -120,6 +105,15 @@ public class AddWeapon(
             }
         }
         //logger.Info(modFolderName + ": MXLR added to Shooter Born in Heaven.");
+
+        //Add lever-action to tarkov shooter
+        db.Templates.Quests["5bc4776586f774512d07cf05"].Conditions.AvailableForFinish[0].Counter.Conditions[0].Weapon.Add("67c6de3ce39861860909e8e5");
+        db.Templates.Quests["5bc479e586f7747f376c7da3"].Conditions.AvailableForFinish[0].Counter.Conditions[0].Weapon.Add("67c6de3ce39861860909e8e5");
+        db.Templates.Quests["5bc479e586f7747f376c7da3"].Conditions.AvailableForFinish[1].Counter.Conditions[0].Weapon.Add("67c6de3ce39861860909e8e5");
+        db.Templates.Quests["5bc47dbf86f7741ee74e93b9"].Conditions.AvailableForFinish[0].Counter.Conditions[0].Weapon.Add("67c6de3ce39861860909e8e5");
+        db.Templates.Quests["5bc4826c86f774106d22d88b"].Conditions.AvailableForFinish[0].Counter.Conditions[0].Weapon.Add("67c6de3ce39861860909e8e5");
+        db.Templates.Quests["5bc4836986f7740c0152911c"].Conditions.AvailableForFinish[0].Counter.Conditions[0].Weapon.Add("67c6de3ce39861860909e8e5");
+        db.Templates.Quests["5bc4893c86f774626f5ebf3e"].Conditions.AvailableForFinish[0].Counter.Conditions[0].Weapon.Add("67c6de3ce39861860909e8e5");
 
         // Inform server we have finished
         return Task.CompletedTask;
@@ -190,22 +184,13 @@ public class AddWeapon(
     private void addTraderAssort(string traderID, CustomDatabaseTables mydb, DatabaseTables db)
     {
         //Items
-        foreach (var item in mydb.Traders[traderID].Assort.Items)
-        {
-            db.Traders[traderID].Assort.Items.Add(item);
-        }
+        foreach (var item in mydb.Traders[traderID].Assort.Items) db.Traders[traderID].Assort.Items.Add(item);
 
         //Barter Scheme
-        foreach (var item in mydb.Traders[traderID].Assort.BarterScheme)
-        {
-            db.Traders[traderID].Assort.BarterScheme[item.Key] = item.Value;
-        }
+        foreach (var item in mydb.Traders[traderID].Assort.BarterScheme) db.Traders[traderID].Assort.BarterScheme[item.Key] = item.Value;
 
         //Loyalty Levels
-        foreach (var item in mydb.Traders[traderID].Assort.LoyalLevelItems)
-        {
-            db.Traders[traderID].Assort.LoyalLevelItems[item.Key] = item.Value;
-        }
+        foreach (var item in mydb.Traders[traderID].Assort.LoyalLevelItems) db.Traders[traderID].Assort.LoyalLevelItems[item.Key] = item.Value;
     }
 
     private void addLocales(CustomDatabaseTables mydb, DatabaseTables db)
@@ -218,26 +203,20 @@ public class AddWeapon(
             //If the locale is included in the mod, add it
             if (mydb.Locales.Global.ContainsKey(localeName))
             {
-                foreach (var entry in localesToAdd[localeName])
+                localeDict.AddTransformer(lazyloadedLocaleData =>
                 {
-                    localeDict.AddTransformer(lazyloadedLocaleData =>
-                    {
-                        lazyloadedLocaleData.Add(entry.Key, entry.Value);
-                        return lazyloadedLocaleData;
-                    });
-                }
+                    foreach (var entry in localesToAdd[localeName]) lazyloadedLocaleData.Add(entry.Key, entry.Value);
+                    return lazyloadedLocaleData;
+                });
             }
             //Otherwise use the english locale
             else
             {
-                foreach (var entry in localesToAdd["en"])
+                localeDict.AddTransformer(lazyloadedLocaleData =>
                 {
-                    localeDict.AddTransformer(lazyloadedLocaleData =>
-                    {
-                        lazyloadedLocaleData.Add(entry.Key, entry.Value);
-                        return lazyloadedLocaleData;
-                    });
-                }
+                    foreach (var entry in localesToAdd["en"]) lazyloadedLocaleData.Add(entry.Key, entry.Value);
+                    return lazyloadedLocaleData;
+                });
             }
         }
     }
